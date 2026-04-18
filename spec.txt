@@ -1,0 +1,22 @@
+frontend vue, web awesome, pinia
+backend nodejs, mongodb
+
+es soll mit jsmodbus der wechselrichter von solaredge ausgelesen werden.
+die daten sollen in mongodb gespeichert werden. die ip vom wechselrichter
+lautet: 192.168.178.23
+
+außerdem sollen die daten in exakt der form über eine api angeboten werden,
+wie sie von einem shelly 3em angeboten werden.
+
+ziel ist es, diese daten des wechselrichters für die ecoflow stream anlage
+bereitzustellen.
+
+außerdem sollen in der app die daten des wechselrichters,
+des echten shelly 3em (smartmeter im sicherungskasten) und der ecoflow
+stream anlage angezeigt werden.
+
+orientiere dich bei der umsetzung der schnittstellen zum wechselrichter an
+dem projekt "solaredge2mqtt" und implementiere was vergleichbares in nodejs.
+
+orientere dich bei der verzeichnisstruktur, bei der architektur von frontend und
+backend an dem projekt tix von holgerengels auf github.

@@ -1,0 +1,476 @@
+/* ============================================================
+   Sunee – Solar Energy Monitor
+   Dark theme with energy-themed color palette
+   ============================================================ */
+
+:root {
+    /* Base */
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263347;
+    --border-color: #334155;
+    --border-glow: rgba(250, 204, 21, 0.15);
+
+    /* Text */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    /* Energy colors */
+    --solar-yellow: #fbbf24;
+    --solar-orange: #f59e0b;
+    --solar-gradient: linear-gradient(135deg, #fbbf24, #f59e0b);
+
+    --grid-blue: #3b82f6;
+    --grid-cyan: #06b6d4;
+    --grid-gradient: linear-gradient(135deg, #3b82f6, #06b6d4);
+
+    --battery-green: #22c55e;
+    --battery-emerald: #10b981;
+    --battery-gradient: linear-gradient(135deg, #22c55e, #10b981);
+
+    --house-purple: #a78bfa;
+    --house-violet: #8b5cf6;
+    --house-gradient: linear-gradient(135deg, #a78bfa, #8b5cf6);
+
+    --danger-red: #ef4444;
+    --warning-amber: #f59e0b;
+
+    /* Sizing */
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3);
+    --shadow-glow-solar: 0 0 20px rgba(251, 191, 36, 0.15);
+    --shadow-glow-grid: 0 0 20px rgba(59, 130, 246, 0.15);
+    --shadow-glow-battery: 0 0 20px rgba(34, 197, 94, 0.15);
+
+    /* Typography */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    font-family: var(--font-family);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   App Layout
+   ============================================================ */
+
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    background: rgba(30, 41, 59, 0.85);
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.app-logo svg {
+    width: 32px;
+    height: 32px;
+}
+
+.app-logo h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: var(--solar-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.app-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.app-nav a {
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.app-nav a:hover,
+.app-nav a.router-link-active {
+    color: var(--text-primary);
+    background: rgba(251, 191, 36, 0.1);
+}
+
+.app-main {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ============================================================
+   Dashboard Grid
+   ============================================================ */
+
+.dashboard-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    max-width: 680px;
+}
+
+.dashboard-section {
+    flex: 0 1 auto;
+    min-width: 340px;
+    width: max-content;
+    max-width: 100%;
+}
+
+.section-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-left: 4px;
+}
+
+/* ============================================================
+   Power Cards
+   ============================================================ */
+
+.power-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.power-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.power-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.power-card.solar::before { background: var(--solar-gradient); }
+.power-card.grid::before { background: var(--grid-gradient); }
+.power-card.battery::before { background: var(--battery-gradient); }
+.power-card.house::before { background: var(--house-gradient); }
+
+.power-card.solar:hover { box-shadow: var(--shadow-glow-solar); }
+.power-card.grid:hover { box-shadow: var(--shadow-glow-grid); }
+.power-card.battery:hover { box-shadow: var(--shadow-glow-battery); }
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.card-icon.solar { background: rgba(251, 191, 36, 0.15); color: var(--solar-yellow); }
+.card-icon.grid { background: rgba(59, 130, 246, 0.15); color: var(--grid-blue); }
+.card-icon.battery { background: rgba(34, 197, 94, 0.15); color: var(--battery-green); }
+.card-icon.house { background: rgba(167, 139, 250, 0.15); color: var(--house-purple); }
+
+.card-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.card-value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.card-value .unit {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 4px;
+}
+
+.card-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.card-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.card-detail .label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.card-detail .value {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Status Badge
+   ============================================================ */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.status-badge.online { background: rgba(34, 197, 94, 0.15); color: var(--battery-green); }
+.status-badge.online .dot { background: var(--battery-green); }
+
+.status-badge.offline { background: rgba(239, 68, 68, 0.15); color: var(--danger-red); }
+.status-badge.offline .dot { background: var(--danger-red); animation: none; }
+
+.status-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning-amber); }
+.status-badge.pending .dot { background: var(--warning-amber); }
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* ============================================================
+   Energy Flow Visualization
+   ============================================================ */
+
+.energy-flow {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    flex: 1 1 680px;
+    max-width: 700px;
+}
+
+.energy-flow svg {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+}
+
+/* ============================================================
+   Phase Detail
+   ============================================================ */
+
+.phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.phase-card {
+    background: rgba(59, 130, 246, 0.05);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+
+.phase-card .phase-name {
+    font-size: 0.75rem;
+    color: var(--grid-blue);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+}
+
+.phase-card .phase-power {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.phase-card .phase-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+/* ============================================================
+   History View
+   ============================================================ */
+
+.history-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.history-controls select,
+.history-controls input {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    font-size: 0.875rem;
+}
+
+.chart-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    min-height: 400px;
+    position: relative;
+}
+
+.chart-canvas {
+    width: 100%;
+    height: 350px;
+}
+
+/* ============================================================
+   Disconnected State
+   ============================================================ */
+
+.disconnected-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    text-align: center;
+    gap: 12px;
+}
+
+.disconnected-overlay .icon {
+    font-size: 2.5rem;
+    opacity: 0.5;
+}
+
+.disconnected-overlay .message {
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .app-main {
+        padding: 16px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-value {
+        font-size: 1.75rem;
+    }
+
+    .energy-flow {
+        padding: 16px;
+    }
+
+    .app-header {
+        padding: 12px 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .card-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
