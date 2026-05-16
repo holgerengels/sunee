@@ -247,6 +247,7 @@ html, body {
     letter-spacing: -0.03em;
     line-height: 1;
     margin-bottom: 8px;
+    white-space: nowrap;
 }
 
 .card-value .unit {
@@ -281,6 +282,20 @@ html, body {
     font-size: 0.9375rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+.card-single-detail {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+}
+.card-single-detail strong {
+    color: var(--text-primary);
 }
 
 /* ============================================================

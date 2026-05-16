@@ -172,7 +172,12 @@ router.get('/smartmeter/current', async (req, res) => {
 
     // Check if we have the hidden EcoFlow grid connection value in DB first
     try {
-        const latestReading = await Reading.findOne({ source: { $regex: '^ecoflow_' }, ac_power_apparent: { $ne: 0 } }).sort({ timestamp: -1 });
+        const twoMinsAgo = new Date(Date.now() - 2 * 60 * 1000);
+        const latestReading = await Reading.findOne({ 
+            source: { $regex: '^ecoflow_' }, 
+            ac_power_apparent: { $ne: 0 },
+            timestamp: { $gte: twoMinsAgo }
+        }).sort({ timestamp: -1 });
         if (latestReading && latestReading.ac_power_apparent !== undefined) {
             gridPower = latestReading.ac_power_apparent;
             connected = true;

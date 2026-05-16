@@ -28,6 +28,7 @@ const readingSchema = new mongoose.Schema({
     temperature: { type: Number, default: 0 },         // °C (heat sink)
     status: { type: Number, default: 0 },              // SolarEdge status code
     status_vendor: { type: Number, default: 0 },       // Vendor-specific status code
+    battery_power: { type: Number, default: 0 },       // Battery charge/discharge power
 
     // Source identifier
     source: { type: String, default: 'inverter' },

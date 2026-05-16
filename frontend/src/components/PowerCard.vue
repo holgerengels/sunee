@@ -14,7 +14,7 @@
       <div class="card-value">
         {{ formatValue(value) }}<span class="unit">{{ unit }}</span>
       </div>
-      <div class="card-detail-grid" v-if="$slots.details">
+      <div v-if="$slots.details">
         <slot name="details" />
       </div>
     </div>

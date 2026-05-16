@@ -16,9 +16,14 @@ export const useEcoflowStore = defineStore('ecoflow', {
             // Get the maximum SOC among devices, or average if preferred. Max works well if there's only one.
             return Math.max(...state.data.map(dev => dev.status_vendor || 0));
         },
-        batteryPower: (state) => 0, // Placeholder, not saved in model yet
-        gridOutput: (state) => Array.isArray(state.data) ? state.data.reduce((acc, dev) => acc + (dev.ac_power || 0), 0) : 0,
+        batteryPower: (state) => {
+            if (!Array.isArray(state.data)) return 0;
+            // Vorzeichen umkehren: -dev.battery_power
+            return state.data.reduce((acc, dev) => acc - (dev.battery_power || 0), 0);
+        },
+        gridOutput: (state) => 0,
         homePower: (state) => 0,
+        acOutput: (state) => Array.isArray(state.data) ? state.data.reduce((acc, dev) => acc + (dev.ac_power || 0), 0) : 0,
     },
 
     actions: {

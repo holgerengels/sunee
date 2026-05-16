@@ -5,7 +5,7 @@
       :solarPower="inverterStore.acPower"
       :gridPower="smartmeterStore.totalPower"
       :homePower="computedHomePower"
-      :ecoflowGridOutput="ecoflowStore.gridOutput"
+      :ecoflowGridOutput="ecoflowStore.batteryPower"
       :batterySOC="ecoflowStore.batterySOC"
     />
 
@@ -21,25 +21,6 @@
           :unit="inverterStore.acPower >= 1000 ? 'kW' : 'W'"
           :connected="inverterStore.connected"
           :statusText="inverterStore.statusText"
-        >
-          <template #details>
-            <div class="card-detail">
-              <span class="label">Spannung</span>
-              <span class="value">{{ inverterStore.acVoltage.toFixed(1) }} V</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Strom</span>
-              <span class="value">{{ inverterStore.acCurrent.toFixed(2) }} A</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Frequenz</span>
-              <span class="value">{{ inverterStore.acFrequency.toFixed(1) }} Hz</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Energie gesamt</span>
-              <span class="value">{{ inverterStore.acEnergyKwh.toFixed(1) }} kWh</span>
-            </div>
-          </template>
         </PowerCard>
 
         <PowerCard
@@ -50,25 +31,6 @@
           :unit="inverterStore.dcPower >= 1000 ? 'kW' : 'W'"
           :connected="inverterStore.connected"
           :statusText="inverterStore.statusText"
-        >
-          <template #details>
-            <div class="card-detail">
-              <span class="label">DC Spannung</span>
-              <span class="value">{{ inverterStore.dcVoltage.toFixed(1) }} V</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">DC Strom</span>
-              <span class="value">{{ inverterStore.dcCurrent.toFixed(2) }} A</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Temperatur</span>
-              <span class="value">{{ inverterStore.temperature.toFixed(1) }} °C</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Status</span>
-              <span class="value">{{ inverterStore.statusText }}</span>
-            </div>
-          </template>
         </PowerCard>
       </div>
     </section>
@@ -86,8 +48,11 @@
           :connected="smartmeterStore.connected"
           :statusText="smartmeterStore.connected ? (smartmeterStore.totalPower >= 0 ? 'Bezug' : 'Einspeisung') : 'Nicht konfiguriert'"
         >
-          <template v-if="smartmeterStore.emeters.length > 0" #details>
-            <PhaseDetail :phases="smartmeterStore.emeters" />
+          <template v-if="smartmeterStore.connected" #details>
+            <div class="card-single-detail">
+              <span>Status</span>
+              <strong>{{ smartmeterStore.totalPower >= 0 ? 'Bezug' : 'Einspeisung' }}</strong>
+            </div>
           </template>
         </PowerCard>
       </div>
@@ -98,29 +63,82 @@
       <div class="section-title">🔋 EcoFlow Stream</div>
       <div class="dashboard-grid">
         <PowerCard
-          label="EcoFlow Batterie"
+          label="Speicher"
           icon="🔋"
           variant="battery"
-          :value="Math.abs(ecoflowStore.gridOutput)"
-          unit="W"
+          :value="ecoflowStore.batteryPower"
+          :unit="Math.abs(ecoflowStore.batteryPower) >= 1000 ? 'kW' : 'W'"
           :connected="ecoflowStore.connected"
-          :statusText="ecoflowStore.connected ? (ecoflowStore.gridOutput > 0 ? 'Entladen (Liefern)' : (ecoflowStore.gridOutput < 0 ? 'Laden' : 'Standby')) : 'Nicht konfiguriert'"
+          :statusText="ecoflowStore.connected ? (ecoflowStore.batteryPower > 0 ? 'Entladen (Liefern)' : (ecoflowStore.batteryPower < 0 ? 'Laden' : 'Standby')) : 'Nicht konfiguriert'"
         >
           <template v-if="ecoflowStore.connected" #details>
-            <div class="card-detail">
-              <span class="label">Batterie</span>
-              <span class="value">{{ ecoflowStore.batterySOC }} %</span>
-            </div>
-            <div class="card-detail">
-              <span class="label">Leistung</span>
-              <span class="value">{{ ecoflowStore.gridOutput > 0 ? 'Liefert' : 'Lädt' }} {{ Math.abs(ecoflowStore.gridOutput).toFixed(0) }} W</span>
+            <div class="card-single-detail">
+              <span>Ladezustand</span>
+              <strong>{{ ecoflowStore.batterySOC }} %</strong>
             </div>
           </template>
         </PowerCard>
       </div>
     </section>
+    <!-- Raw Data Debug Section -->
+    <section class="dashboard-section debug-section">
+      <div class="section-title">🐛 Raw Data (Debug)</div>
+      <div class="dashboard-grid debug-grid">
+        <div class="debug-card">
+          <h4>SolarEdge Inverter</h4>
+          <pre v-if="inverterStore.error" class="error">{{ inverterStore.error }}</pre>
+          <pre v-else>{{ inverterStore.data ? JSON.stringify(inverterStore.data, null, 2) : 'No data' }}</pre>
+        </div>
+        <div class="debug-card">
+          <h4>Shelly 3EM</h4>
+          <pre v-if="smartmeterStore.error" class="error">{{ smartmeterStore.error }}</pre>
+          <pre v-else>{{ smartmeterStore.data ? JSON.stringify(smartmeterStore.data, null, 2) : 'No data' }}</pre>
+        </div>
+        <div class="debug-card">
+          <h4>EcoFlow</h4>
+          <pre v-if="ecoflowStore.error" class="error">{{ ecoflowStore.error }}</pre>
+          <pre v-else>{{ ecoflowStore.data ? JSON.stringify(ecoflowStore.data, null, 2) : 'No data' }}</pre>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
+
+<style scoped>
+.debug-section {
+  margin-top: 2rem;
+  opacity: 0.8;
+}
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+.debug-card {
+  background: var(--bg-card, #1e293b);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #334155);
+}
+.debug-card h4 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.debug-card pre {
+  margin: 0;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #a78bfa;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+</style>
 
 <script setup>
 import { onMounted, onUnmounted, computed } from 'vue'
@@ -136,8 +154,8 @@ const smartmeterStore = useSmartmeterStore()
 const ecoflowStore = useEcoflowStore()
 
 const computedHomePower = computed(() => {
-    // Home consumption = grid draw + solar production + battery output
-    return smartmeterStore.totalPower + inverterStore.acPower + ecoflowStore.gridOutput
+    // Verbrauch = Solar (Inverter) + Speicher (Entladen ist positiv, Laden negativ) + Netzbezug (Bezug ist positiv)
+    return inverterStore.acPower + ecoflowStore.batteryPower + smartmeterStore.totalPower
 })
 
 let refreshInterval = null

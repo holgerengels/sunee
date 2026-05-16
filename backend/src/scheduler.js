@@ -15,7 +15,7 @@ let ecoFlowDevices = [];
  */
 async function pollInverter() {
     if (isInverterPolling) return;
-    
+
     isInverterPolling = true;
     try {
         const data = await modbusService.readInverterData();
@@ -49,18 +49,17 @@ async function pollEcoFlow() {
         for (const device of ecoFlowDevices) {
             const quota = await ecoFlowService.getDeviceQuota(device.sn);
             if (quota) {
-                // (Using absolute power values where possible, mapping to our model)
-                // powGetSysGrid: negative means outputting, positive means charging from grid.
-                // We invert it so output/discharge is positive.
-                const acPowerOut = (quota.powGetSysGrid || 0) * -1;
-                const pvPowerSum = quota.powGetPvSum || 0;
-                const gridPower = quota.gridConnectionPower || 0;
+                const acPowerOut = quota.powGetSysLoad || 0; // AC power to directly connected devices
+                const pvPowerSum = 0; // Delta Pro powGetPvSum is actually AC input power, not solar PV!
+                const gridPower = quota.powGetSysGrid || 0; // House grid (EcoFlow Smart Meter reading)
+                const batteryPower = quota.powGetBpCms || 0; // TRUE Battery power!
 
                 const data = {
                     timestamp: new Date(),
-                    ac_power: acPowerOut, // Stream output to home
-                    dc_power: pvPowerSum, // Stream solar generation
-                    ac_power_apparent: gridPower, // The hidden SmartMeter grid flow value
+                    ac_power: acPowerOut,
+                    dc_power: pvPowerSum,
+                    ac_power_apparent: gridPower,
+                    battery_power: batteryPower,
                     status: device.online,
                     status_vendor: quota.cmsBattSoc || 0, // Battery SOC if available
                     source: `ecoflow_${device.sn}`
